@@ -1,7 +1,11 @@
 import { setTimeout as delay } from "node:timers/promises";
 
 export async function countdown(token: string, interval = 2000) {
-  if (!token.trim()) throw new Error("Set VK_TOKEN before starting.");
+  token = token.trim();
+  if (!token) throw new Error("Set VK_TOKEN before starting.");
+  if (!Number.isInteger(interval) || interval < 1 || interval > 2_147_483_647) {
+    throw new RangeError("Expected an interval of 1 to 2147483647 milliseconds.");
+  }
 
   for (let n = 1000; ; n = n < 7 ? 1000 : n - 7) {
     const text = `${n} - 7 = ${n - 7}`;
@@ -13,9 +17,10 @@ export async function countdown(token: string, interval = 2000) {
     });
     if (!response.ok) throw new Error(`VK returned HTTP ${response.status}`);
 
-    const result: { response?: number; error?: { error_code: number } } = await response.json();
+    const result = await response.json() as { response?: number; error?: { error_code?: unknown } };
     if (result?.response !== 1) {
-      throw new Error(`VK rejected the status (code ${result?.error?.error_code ?? "unknown"})`);
+      const code = result?.error?.error_code;
+      throw new Error(`VK rejected the status (code ${Number.isInteger(code) ? code : "unknown"})`);
     }
     console.log(text);
     await delay(interval);
