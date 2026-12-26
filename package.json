@@ -1,22 +1,17 @@
 {
   "name": "1000-7",
   "version": "1.0.0",
-  "description": "This program, interacting with the [VK API](https://vk.com/dev/manuals), changes the user's status every `interval` of milliseconds, counting 1000 minus 7, 993 minus 7, etc., thereby creating an animation.",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/Parsifal/1000-7.git"
-  },
-  "author": "Parsifal",
+  "private": true,
+  "description": "Update a VK status with a countdown in steps of seven.",
+  "type": "module",
   "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/Parsifal/1000-7/issues"
+  "author": "Parsifal",
+  "repository": "github:Parsifal/1000-7",
+  "engines": {
+    "node": ">=24.2"
   },
-  "homepage": "https://github.com/Parsifal/1000-7#readme",
-  "devDependencies": {
-    "@types/node": "^18.7.20"
+  "scripts": {
+    "start": "node index.ts",
+    "test": "node --test"
   }
 }
