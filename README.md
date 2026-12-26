@@ -1,14 +1,14 @@
-# Dead Inside
+# 1000 − 7
 
-This program, interacting with the [VK API](https://vk.com/dev/manuals), changes the user's status every `interval` of milliseconds, counting 1000 minus 7, 993 minus 7, etc., thereby creating an animation.
+Cycle a VK account’s status through `1000 - 7 = 993`, `993 - 7 = 986`
+and so on. The countdown restarts at 1000 after the first negative result.
 
-₁₀₀₀₋₇ 1000-7 ₁₀₀₀₋₇ ₁₀₀₀₋₇ ₁₀₀₀₋₇ 1000-7 1000-7 ₁₀₀₀₋₇ 1000-7 ... shit ₁₀₀₀₋₇ ₁₀₀₀₋₇ ₁₀₀₀₋₇ 1000-7 ₁₀₀₀₋₇ 1000-7 ₁₀₀₀₋₇ 1000-7
+Use Node.js 24.2+ and a VK user token with permission to call
+[`status.set`](https://dev.vk.com/ru/method/status.set). Set `VK_TOKEN`
+in the environment and run `node index.ts`.
 
-<div align="center">
-  <img
-    src="https://static-prod.weplay.tv/2019-09-30/66f03376dc8398a8c289e71cc892ea47.jpeg"
-    alt="1000-7"
-  />
-</div>
+The first update changes your public status immediately. Each successful
+request is followed by a two-second pause. The first failed request stops
+the program. Press Ctrl+C to stop manually. The last status stays in place.
 
-₁₀₀₀₋₇ 1000-7 ₁₀₀₀₋₇ ₁₀₀₀₋₇ ₁₀₀₀₋₇ 1000-7 1000-7 ₁₀₀₀₋₇ 1000-7 ... shit ₁₀₀₀₋₇ ₁₀₀₀₋₇ ₁₀₀₀₋₇ 1000-7 ₁₀₀₀₋₇ 1000-7 ₁₀₀₀₋₇ 1000-7
+Run `node --test` to test offline. All requests in the tests are mocked.

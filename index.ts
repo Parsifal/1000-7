@@ -1,45 +1,30 @@
-import { get } from "https";
+import { setTimeout as delay } from "node:timers/promises";
 
-const token = "";
+export async function countdown(token: string, interval = 2000) {
+  if (!token.trim()) throw new Error("Set VK_TOKEN before starting.");
 
-class DeadInside {
-  private timer?: NodeJS.Timer;
-  private number = 1000;
-  constructor(
-    private readonly token: string,
-    private readonly interval = 2 * 1000
-  ) {}
+  for (let n = 1000; ; n = n < 7 ? 1000 : n - 7) {
+    const text = `${n} - 7 = ${n - 7}`;
+    const response = await fetch("https://api.vk.com/method/status.set", {
+      method: "POST",
+      body: new URLSearchParams({ text, access_token: token, v: "5.199" }),
+      signal: AbortSignal.timeout(10_000),
+      redirect: "error",
+    });
+    if (!response.ok) throw new Error(`VK returned HTTP ${response.status}`);
 
-  start() {
-    this.stop();
-    this.createTimer();
-    console.log("The cycle has started");
-  }
-
-  private createTimer() {
-    this.timer = setInterval(() => {
-      try {
-        if (this.number < 0) this.number = 1000;
-        const status = `${this.number} - 7 = ${this.number - 7}`;
-        get(
-          `https://api.vk.com/method/status.set?text=${status}&access_token=${this.token}&v=5.81`,
-          (response) => {
-            if (response.statusCode !== 200)
-              throw new Error("The response code is not 200");
-            console.log(`${this.number} - 7 = ${this.number - 7}`);
-          }
-        );
-        this.number -= 7;
-      } catch (e) {
-        this.stop();
-      }
-    }, this.interval);
-  }
-
-  stop() {
-    if (this.timer) clearInterval(this.timer);
-    console.log("Cycle stopped");
+    const result: { response?: number; error?: { error_code: number } } = await response.json();
+    if (result?.response !== 1) {
+      throw new Error(`VK rejected the status (code ${result?.error?.error_code ?? "unknown"})`);
+    }
+    console.log(text);
+    await delay(interval);
   }
 }
 
-new DeadInside(token).start();
+if (import.meta.main) {
+  countdown(process.env.VK_TOKEN ?? "").catch(error => {
+    console.error(error instanceof SyntaxError ? "Invalid response from VK." : error.message);
+    process.exitCode = 1;
+  });
+}
