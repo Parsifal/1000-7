@@ -1,14 +1,17 @@
 # 1000 − 7
 
-Cycle a VK account’s status through `1000 - 7 = 993`, `993 - 7 = 986`
-and so on. The countdown restarts at 1000 after the first negative result.
+Set a VK status to `1000 - 7 = 993`, then `993 - 7 = 986` and so on.
+After the first negative result, the countdown restarts at 1000.
 
-Use Node.js 24.2+ and a VK user token with permission to call
-[`status.set`](https://dev.vk.com/ru/method/status.set). Set `VK_TOKEN`
-in the environment and run `node index.ts`.
+**Running the script changes your public status immediately.** Set
+`VK_TOKEN` in the environment to a user token with permission to call
+[`status.set`](https://dev.vk.com/ru/method/status.set).
 
-The first update changes your public status immediately. Each successful
-request is followed by a two-second pause. The first failed request stops
-the program. Press Ctrl+C to stop manually. The last status stays in place.
+```sh
+node index.ts
+```
 
-Run `node --test` to test offline. All requests in the tests are mocked.
+The next update waits two seconds after VK confirms the previous one.
+Ctrl+C or a failed request stops the loop and leaves the last status in place.
+
+Run `node --test` on Node.js 26. Tests run offline with mocked requests.

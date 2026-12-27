@@ -17,6 +17,7 @@ test("only confirmed updates advance the countdown", async t => {
   t.mock.method(globalThis, "fetch", async (url: string, options: RequestInit) => {
     assert.equal(url, "https://api.vk.com/method/status.set");
     assert.equal(options.method, "POST");
+    assert.equal(options.redirect, "error");
     const body = new URLSearchParams(String(options.body));
     assert.equal(body.get("access_token"), "test&token");
     statuses.push(body.get("text")!);
@@ -32,7 +33,18 @@ test("HTTP failures stop the loop", async t => {
   await assert.rejects(countdown("test"), /HTTP 503/);
 });
 
-test("malformed errors cannot echo arbitrary response text", async t => {
-  t.mock.method(globalThis, "fetch", async () => Response.json({ error: { error_code: "private text" } }));
+test("malformed errors cannot echo arbitrary response text", { timeout: 1000 }, async t => {
+  t.mock.method(globalThis, "fetch", async () => Response.json({ response: 1, error: { error_code: "private text" } }));
   await assert.rejects(countdown("test"), { message: "VK rejected the status (code unknown)" });
+});
+
+test("a negative result is posted once before the countdown restarts", async t => {
+  const log = t.mock.method(console, "log", () => {});
+  let calls = 0;
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json(++calls <= 144 ? { response: 1 } : { error: { error_code: 6 } }));
+  await assert.rejects(countdown("test", 1), /code 6/);
+  assert.deepEqual(log.mock.calls.slice(-2).map(call => call.arguments[0]), [
+    "6 - 7 = -1", "1000 - 7 = 993",
+  ]);
 });
