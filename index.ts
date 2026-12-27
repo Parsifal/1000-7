@@ -7,8 +7,10 @@ export async function countdown(token: string, interval = 2000) {
     throw new RangeError("Expected an interval of 1 to 2147483647 milliseconds.");
   }
 
-  for (let n = 1000; ; n = n < 7 ? 1000 : n - 7) {
-    const text = `${n} - 7 = ${n - 7}`;
+  let n = 1000;
+  while (true) {
+    const next = n - 7;
+    const text = `${n} - 7 = ${next}`;
     const response = await fetch("https://api.vk.com/method/status.set", {
       method: "POST",
       body: new URLSearchParams({ text, access_token: token, v: "5.199" }),
@@ -18,11 +20,12 @@ export async function countdown(token: string, interval = 2000) {
     if (!response.ok) throw new Error(`VK returned HTTP ${response.status}`);
 
     const result = await response.json() as { response?: number; error?: { error_code?: unknown } };
-    if (result?.response !== 1) {
+    if (result?.error || result?.response !== 1) {
       const code = result?.error?.error_code;
       throw new Error(`VK rejected the status (code ${Number.isInteger(code) ? code : "unknown"})`);
     }
     console.log(text);
+    n = next < 0 ? 1000 : next;
     await delay(interval);
   }
 }
