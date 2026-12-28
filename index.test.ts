@@ -35,10 +35,19 @@ test("HTTP failures stop the loop", async (t) => {
   await assert.rejects(countdown("test"), /HTTP 503/);
 });
 
-test("malformed errors cannot echo private text", { timeout: 1000 }, async (t) => {
-  const data = { response: 1, error: { error_code: "private text" } };
-  t.mock.method(globalThis, "fetch", async () => Response.json(data));
-  await assert.rejects(countdown("test"), { message: "VK rejected the status (code unknown)" });
+test("any error field stops the countdown without exposing reply text", async (t) => {
+  const log = t.mock.method(console, "log", () => {});
+  const request = t.mock.method(globalThis, "fetch", async () => reply(false));
+  for (const error of [{ error_code: "private text" }, false, null, 0, ""]) {
+    request.mock.mockImplementationOnce(async () => Response.json({ response: 1, error }));
+    await assert.rejects(countdown("test", 1), { message: "VK rejected the status (code unknown)" });
+  }
+  assert.equal(log.mock.callCount(), 0);
+});
+
+test("invalid JSON cannot echo the response body to library callers", async (t) => {
+  t.mock.method(globalThis, "fetch", async () => new Response("private text"));
+  await assert.rejects(countdown("test"), { message: "Invalid response from VK." });
 });
 
 test("post one negative result before restarting", async (t) => {
