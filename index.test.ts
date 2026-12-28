@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { test, type TestContext } from "node:test";
 import timers from "node:timers/promises";
 
@@ -63,4 +64,22 @@ test("post one negative result before restarting", async (t) => {
   assert.equal(delay.mock.calls[0].arguments[0], 2000);
   const last = log.mock.calls.slice(-2).map((call) => call.arguments[0]);
   assert.deepEqual(last, ["6 - 7 = -1", "1000 - 7 = 993"]);
+});
+
+test("help and invalid arguments never start a status update", () => {
+  for (const [args, status] of [
+    [["--help"], 0],
+    [["-h"], 0],
+    [["--help", "extra"], 1],
+    [["--unknown"], 1],
+  ] as const) {
+    const result = spawnSync(process.execPath, ["index.ts", ...args], {
+      cwd: import.meta.dirname,
+      encoding: "utf8",
+      env: { ...process.env, VK_TOKEN: "" },
+    });
+    assert.equal(result.status, status);
+    assert.match(status ? result.stderr : result.stdout, /Usage: node index.ts/);
+    assert.equal(status ? result.stdout : result.stderr, "");
+  }
 });
