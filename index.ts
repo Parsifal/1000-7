@@ -20,8 +20,12 @@ export async function countdown(token: string, interval = 2000) {
     });
     if (!response.ok) throw new Error(`VK returned HTTP ${response.status}`);
 
-    const result: StatusReply = await response.json();
-    if (result?.error || result?.response !== 1) {
+    const result: StatusReply | null = await response.json().catch((error) => {
+      // JSON parse errors may include a fragment of the response.
+      if (error instanceof SyntaxError) throw new Error("Invalid response from VK.");
+      throw error;
+    });
+    if (result?.response !== 1 || Object.hasOwn(result, "error")) {
       const code = result?.error?.error_code;
       throw new Error(`VK rejected the status (code ${Number.isInteger(code) ? code : "unknown"})`);
     }
@@ -33,7 +37,7 @@ export async function countdown(token: string, interval = 2000) {
 
 if (import.meta.main) {
   countdown(process.env.VK_TOKEN ?? "").catch((error) => {
-    console.error(error instanceof SyntaxError ? "Invalid response from VK." : error.message);
+    console.error(error.message);
     process.exitCode = 1;
   });
 }
