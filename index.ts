@@ -1,4 +1,4 @@
-import { setTimeout as delay } from "node:timers/promises";
+import timers from "node:timers/promises";
 
 type StatusReply = { response?: number; error?: { error_code?: unknown } };
 
@@ -31,7 +31,7 @@ export async function countdown(token: string, interval = 2000) {
     }
     console.log(text);
     n = next < 0 ? 1000 : next;
-    await delay(interval);
+    await timers.setTimeout(interval);
   }
 }
 
