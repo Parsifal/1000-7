@@ -8,6 +8,8 @@ Count down by sevens in your VK status. Restart at 1000 after the first negative
 node index.ts
 ```
 
+Use `node index.ts --help` or `-h` for offline help. Other arguments stop the script before it contacts VK.
+
 Updates wait two seconds after confirmation. Ctrl+C or an error stops the loop and leaves the last status in place.
 
-Run offline tests with `node --test` on Node.js 26.
+Run offline tests with `node --test` on Node.js 26, or `npm ci && npm test` to include strict type checks.

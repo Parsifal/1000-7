@@ -36,8 +36,17 @@ export async function countdown(token: string, interval = 2000) {
 }
 
 if (import.meta.main) {
-  countdown(process.env.VK_TOKEN ?? "").catch((error) => {
-    console.error(error.message);
+  const args = process.argv.slice(2);
+  const usage = "Usage: node index.ts\nRequires VK_TOKEN. Running without arguments changes your public VK status.";
+  if (args.length === 1 && (args[0] === "--help" || args[0] === "-h")) {
+    console.log(usage);
+  } else if (args.length) {
+    console.error(usage);
     process.exitCode = 1;
-  });
+  } else {
+    countdown(process.env.VK_TOKEN ?? "").catch((error) => {
+      console.error(error.message);
+      process.exitCode = 1;
+    });
+  }
 }
